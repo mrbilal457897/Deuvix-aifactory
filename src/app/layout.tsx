@@ -1,17 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Providers } from "@/components/providers";
 import { LayoutShell } from "@/components/layout-shell";
 import { BookCallProvider } from "@/components/book-call-provider";
 import { LoadingSplash } from "@/components/loading-splash";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, OG_IMAGE_ABSOLUTE } from "@/lib/seo";
-import { homeJsonLd } from "@/lib/json-ld";
-import { JsonLd } from "@/lib/jsonld";
-import { listPublishedProjects } from "@/lib/projects";
 import { WebMcpTools } from "@/components/WebMcpTools";
+import { JsonLd } from "@/lib/jsonld";
+import { homeJsonLd } from "@/lib/json-ld";
+import { listPublishedProjects } from "@/lib/projects";
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  OG_IMAGE_ABSOLUTE,
+} from "@/lib/seo";
 import "./globals.css";
-import Script from "next/script";
 
 const roboto = localFont({
   src: [
@@ -43,9 +49,7 @@ const spaceGrotesk = localFont({
 });
 
 const inter = localFont({
-  src: [
-    { path: "../../public/fonts/inter-500.woff2", weight: "500", style: "normal" },
-  ],
+  src: [{ path: "../../public/fonts/inter-500.woff2", weight: "500", style: "normal" }],
   variable: "--font-inter",
   display: "swap",
 });
@@ -64,16 +68,15 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
   alternates: {
     canonical: "/",
   },
   icons: {
     icon: [
-      { url: "/images/favicon-16.png?v=2", sizes: "16x16", type: "image/png" },
+      { url: "/images/tab.png?v=2", sizes: "any", type: "image/png" },
       { url: "/images/favicon-32.png?v=2", sizes: "32x32", type: "image/png" },
       { url: "/images/favicon-48.png?v=2", sizes: "48x48", type: "image/png" },
-      { url: "/images/favicon-96.png?v=2", sizes: "96x96", type: "image/png" },
-      { url: "/images/tab.png?v=2", sizes: "any", type: "image/png" },
     ],
     apple: [{ url: "/images/icon.png", type: "image/png" }],
   },
@@ -110,7 +113,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Same public data source the /projects page uses, passed to the WebMCP tools.
   const projects = (await listPublishedProjects()).map(({ name, slug, description }) => ({
     name,
     slug,
@@ -118,25 +120,22 @@ export default async function RootLayout({
   }));
 
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-    >
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        {/* Site icon used by browsers and Google search results */}
-        <link rel="icon" href="/images/tab.png?v=2" sizes="any" type="image/png" />
-        {/* Fonts are self-hosted through next/font; no duplicate preload needed.
-            Supabase images go through /_next/image, so no direct preconnect. */}
-        {/* Apply theme before first paint to prevent FOUC */}
+        <link
+          rel="icon"
+          href="/favicon-dark.ico"
+          sizes="any"
+          media="(prefers-color-scheme: dark)"
+        />
+        <link rel="preconnect" href="https://sirxcjnszsumwnjhizrz.supabase.co" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/roboto-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <Script strategy="beforeInteractive">
-          {`(function(){try{var s=document.documentElement;var t=localStorage.getItem("theme");if(t==="light"){s.classList.remove("dark")}else if(t==="dark"){s.classList.add("dark")}else{s.classList.remove("dark")}}catch(e){}})();`}
+          {`(function(){try{var s=document.documentElement;var t=localStorage.getItem("theme");if(t==="light"){s.classList.remove("dark")}else if(t==="dark"){s.classList.add("dark")}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){s.classList.add("dark")}else{s.classList.remove("dark")}}catch(e){}})();`}
         </Script>
-        {/* Flash-of-unstyled-logo guard — mirrors the theme script. Adds .logo-intro only on first visit of the session. */}
         <Script strategy="afterInteractive">
           {`try{if(!sessionStorage.getItem("dx-logo-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("logo-intro")}catch(e){}`}
         </Script>
-        {/* Site-wide structured data — server-rendered so crawlers see it in the raw HTML. */}
         <JsonLd data={homeJsonLd} />
       </head>
       <body className={`${roboto.variable} ${raleway.variable} ${spaceGrotesk.variable} ${inter.variable} min-h-full flex flex-col bg-background font-sans antialiased`}>

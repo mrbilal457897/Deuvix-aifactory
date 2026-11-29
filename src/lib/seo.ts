@@ -19,6 +19,19 @@ export const SITE_NAME = "Deuvix";
 export const SITE_DESCRIPTION =
   "Deuvix is an AI software company working with worldwide. We builds AI solutions, FDE, FTE, business automation and modern software to help businesses work smarter and grow faster.";
 
+/** Public keywords, derived from the services and copy already on the site. */
+export const SITE_KEYWORDS = [
+  "Digital FTEs",
+  "Forward Deployed Engineering",
+  "FDE",
+  "AI agents",
+  "AI chatbots",
+  "Voice agents",
+  "Business automation",
+  "Loop Engineering",
+  "AI-Native software",
+];
+
 export const OG_IMAGE = "/images/hero-bg.jpg";
 export const OG_IMAGE_ABSOLUTE = `${SITE_URL}${OG_IMAGE}`;
 

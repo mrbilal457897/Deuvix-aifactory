@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-// GSAP is lazy-loaded inside useEffect to keep it out of the initial bundle.
+import { gsap } from "gsap";
 import { ArrowRight } from "lucide-react";
 import localFont from "next/font/local";
 import styles from "./hero.module.css";
+import { FdeRoadmap } from "./FdeRoadmap";
 
 const PanelPlaceholder = () => (
   <div aria-hidden="true" className="flex h-full w-full items-center justify-center bg-card" />
@@ -15,11 +16,6 @@ const SaraChat = dynamic(() => import("./SaraChat").then((m) => ({ default: m.Sa
   ssr: false,
   loading: PanelPlaceholder,
 });
-const FdeRoadmap = dynamic(() => import("./FdeRoadmap").then((m) => ({ default: m.FdeRoadmap })), {
-  ssr: false,
-  loading: PanelPlaceholder,
-});
-
 
 const poppins = localFont({
   src: [
@@ -46,19 +42,18 @@ export function HeroSection() {
     roadmap: null,
   });
 
-  // Reduced-motion aware entrance timeline.
+  // GSAP is lazy-loaded to keep it out of the initial bundle.
+  // The hero text is visible in CSS from first paint (opacity:1);
+  // only translateY animates so LCP isn't blocked by JS hydration.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
-    let ctx: any;
     (async () => {
       const { default: gsap } = await import("gsap");
-      ctx = gsap.context(() => {
-        // Slide-up entrance: text is visible in CSS from first paint (opacity:1);
-        // only translateY animates so LCP isn't blocked by JS hydration.
+      const ctx = gsap.context(() => {
         gsap.fromTo(
           [".js-pill", ".js-label", ".js-sub", ".js-cta", ".js-panel"],
           { y: 28 },
@@ -70,13 +65,13 @@ export function HeroSection() {
           { y: 0, duration: 1.1, ease: "power4.out", delay: 0.06 }
         );
       }, root);
-    })();
 
-    return () => ctx?.revert();
+      return () => ctx.revert();
+    })();
   }, []);
 
   // Arrow-key navigation across the tablist.
-  const onTabKeyDown = useCallback((e: React.KeyboardEvent) => {
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
     const dir = e.key === "ArrowRight" ? 1 : -1;
@@ -87,21 +82,15 @@ export function HeroSection() {
   }, [activeTab]);
 
   return (
-    <section
-      ref={rootRef}
-      className={`${styles.hero} ${poppins.variable}`}
-      aria-label="Introduction"
-    >
+    <section ref={rootRef} className={`${styles.hero} ${poppins.variable}`} aria-label="Introduction">
       <div className={styles.heroGlow} aria-hidden="true" />
 
       <div className={styles.heroInner}>
-        {/* pill badge */}
         <div className={`${styles.pill} js-pill`}>
           <span className={styles.pillDot} aria-hidden="true" />
           Deuvix AI Factory — Now Accepting Clients
         </div>
 
-        {/* mono label + hairline */}
         <div className={`${styles.monoRow} js-label`}>
           <span className={styles.monoLabel}>Manufacture / Deploy / Monetize</span>
           <span className={styles.monoRule} aria-hidden="true" />
@@ -115,7 +104,7 @@ export function HeroSection() {
 
         {/* 2-column row */}
         <div className={styles.row}>
-          {/* left: description + CTAs */}
+          {/* Left: text + CTAs */}
           <div className={styles.leftCol}>
             <p className={`${styles.sub} js-sub`}>
               Forward Deployed Engineers embed with your team and ship Digital FTEs — AI workers with human oversight built in.
@@ -129,7 +118,7 @@ export function HeroSection() {
                 </span>
               </Link>
               <Link href="/projects" className={`${styles.btn} ${styles.btnGhost}`}>
-                <span className={styles.btnBody}>See Works</span>
+                <span className={styles.btnBody}>View our work</span>
                 <span className={styles.btnArrow} aria-hidden="true">
                   <ArrowRight size={20} strokeWidth={2.25} />
                 </span>
@@ -137,9 +126,9 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* right: switcher panel */}
+          {/* Right: tab switcher panel */}
           <div className={`${styles.rightCol} js-panel`}>
-            <div role="tablist" aria-label="Live product preview" className={styles.tabBar} onKeyDown={onTabKeyDown}>
+            <div role="tablist" aria-label="Live product preview" className={styles.tabBar} onKeyDown={handleKeyDown}>
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -161,22 +150,10 @@ export function HeroSection() {
             </div>
 
             <div className={styles.stage}>
-              <div
-                role="tabpanel"
-                id="hero-panel-sara"
-                aria-labelledby="hero-tab-sara"
-                aria-hidden={activeTab !== "sara"}
-                className={activeTab === "sara" ? "" : styles.viewHidden}
-              >
+              <div role="tabpanel" id="hero-panel-sara" aria-labelledby="hero-tab-sara" aria-hidden={activeTab !== "sara"} className={activeTab === "sara" ? "" : styles.viewHidden}>
                 <SaraChat />
               </div>
-              <div
-                role="tabpanel"
-                id="hero-panel-roadmap"
-                aria-labelledby="hero-tab-roadmap"
-                aria-hidden={activeTab !== "roadmap"}
-                className={activeTab === "roadmap" ? styles.roadmapPanel : styles.viewHidden}
-              >
+              <div role="tabpanel" id="hero-panel-roadmap" aria-labelledby="hero-tab-roadmap" aria-hidden={activeTab !== "roadmap"} className={activeTab === "roadmap" ? styles.roadmapPanel : styles.viewHidden}>
                 <FdeRoadmap active={activeTab === "roadmap"} />
               </div>
             </div>
