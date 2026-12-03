@@ -30,7 +30,7 @@
     "@calcom/embed-react": "^1.5.3",
     "@google/genai": "^2.27.0",
     "@gsap/react": "^2.1.2",
-    "@sentry/nextjs": "^11.14.0",
+    "@sentry/nextjs": "^11.23.0",
     "@supabase/supabase-js": "^2.112.3",
     "@types/nodemailer": "^8.0.1",
     "ai": "^7.0.28",

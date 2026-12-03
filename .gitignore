@@ -55,3 +55,6 @@ blob-report/
 
 # database backups (live PII - never commit)
 /backups/
+
+# Sentry Config File
+.env.sentry-build-plugin
